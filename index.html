@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PiAutoCare - Layanan Perawatan Kendaraan Berbasis Pi</title>
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; padding: 0; background: #f4f6f9; color: #1e293b; }
+    header { background: linear-gradient(135deg, #4c1d95, #7c3aed); color: white; padding: 24px 16px; text-align: center; }
+    header h1 { margin: 0 0 6px; font-size: 1.6rem; }
+    header p { margin: 0; font-size: 0.9rem; opacity: 0.9; }
+    .container { max-width: 520px; margin: 20px auto; padding: 0 16px; }
+    .card { background: white; border-radius: 14px; padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+    .card h2 { margin: 0 0 10px; font-size: 1.15rem; color: #4c1d95; }
+    .badge { display: inline-block; background: #ede9fe; color: #5b21b6; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; margin-bottom: 10px; }
+    .btn { display: block; width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .btn-primary { background: #7c3aed; color: white; }
+    .btn-primary:hover { background: #6d28d9; }
+    .btn-reward { background: #f59e0b; color: #1e293b; }
+    .btn-reward:hover { background: #d97706; color: white; }
+    .btn:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+    .service-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e2e8f0; }
+    .service-item:last-child { border-bottom: none; }
+    #statusBox { margin-top: 12px; padding: 12px; border-radius: 8px; font-size: 0.9rem; display: none; word-break: break-word; }
+    .status-info { background: #e0f2fe; color: #0369a1; }
+    .status-success { background: #dcfce7; color: #15803d; }
+    .status-error { background: #fee2e2; color: #b91c1c; }
+    footer { text-align: center; font-size: 0.8rem; color: #64748b; padding: 20px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>PiAutoCare</h1>
+    <p>Solusi Perawatan & Servis Kendaraan dengan Pembayaran Pi Network</p>
+  </header>
+
+  <div class="container">
+    <!-- Status Akun Pioneer -->
+    <div class="card">
+      <span class="badge" id="userBadge">Belum Terhubung ke Pi</span>
+      <h2>Selamat Datang, Pioneer!</h2>
+      <p style="font-size: 0.9rem; color: #475569; margin-top: 0;">
+        Hubungkan akun Pi Anda untuk mengakses layanan bengkel mitra dan mengklaim bonus uji coba Test-Pi.
+      </p>
+      <button id="loginBtn" class="btn btn-primary" onclick="loginPi()">Hubungkan Akun Pi</button>
+    </div>
+
+    <!-- Kartu Klaim Bonus Tes 0.1 Test-Pi -->
+    <div class="card" style="border: 2px solid #f59e0b;">
+      <h2>🎁 Klaim Bonus Tes (0.1 Test-Pi)</h2>
+      <p style="font-size: 0.9rem; color: #475569; margin-top: 0;">
+        Uji coba transaksi App-to-User Pi Network. Klik tombol di bawah untuk menerima <strong>0.1 Test-Pi</strong> langsung ke dompet Testnet Anda.
+      </p>
+      <button id="claimBtn" class="btn btn-reward" onclick="claimBonus()" disabled>
+        Klaim Bonus Tes (0.1 Test-Pi)
+      </button>
+      <div id="statusBox"></div>
+    </div>
+
+    <!-- Daftar Layanan PiAutoCare -->
+    <div class="card">
+      <h2>🛠️ Paket Layanan PiAutoCare</h2>
+      <div class="service-item">
+        <div>
+          <strong>Ganti Oli & Filter Mesin</strong><br />
+          <small style="color:#64748b;">Pengecekan rutin mesin & pelumas</small>
+        </div>
+        <strong>1.5 Test-Pi</strong>
+      </div>
+      <div class="service-item">
+        <div>
+          <strong>Servis Rem & Kaki-Kaki</strong><br />
+          <small style="color:#64748b;">Pemeriksaan kampas rem & suspensi</small>
+        </div>
+        <strong>2.0 Test-Pi</strong>
+      </div>
+      <div class="service-item">
+        <div>
+          <strong>Tune-Up & Diagnostik Aki</strong><br />
+          <small style="color:#64748b;">Pembersihan injektor & kelistrikan</small>
+        </div>
+        <strong>2.5 Test-Pi</strong>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    &copy; 2026 PiAutoCare &bull; Built for Pi Network Hackathon
+  </footer>
+
+  <script>
+    const BACKEND_URL = "https://piautocare-backend.vercel.app";
+    let currentUser = null;
+
+    // Inisialisasi Pi SDK (Mode Sandbox/Testnet)
+    Pi.init({ version: "2.0", sandbox: true });
+
+    function showStatus(message, type) {
+      const box = document.getElementById("statusBox");
+      box.style.display = "block";
+      box.className = "status-" + type;
+      box.innerHTML = message;
+    }
+
+    // Fungsi Login Pi Network
+    async function loginPi() {
+      const loginBtn = document.getElementById("loginBtn");
+      loginBtn.disabled = true;
+      loginBtn.innerText = "Menghubungkan...";
+
+      try {
+        const scopes = ["username", "payments"];
+        const authResult = await Pi.authenticate(scopes, onIncompletePaymentFound);
+        currentUser = authResult.user;
+
+        document.getElementById("userBadge").innerText = "Pioneer: @" + currentUser.username;
+        loginBtn.innerText = "Terhubung sebagai @" + currentUser.username;
+        document.getElementById("claimBtn").disabled = false;
+        showStatus("Berhasil masuk! Silakan klik tombol Klaim Bonus Tes di atas.", "info");
+      } catch (err) {
+        console.error(err);
+        loginBtn.disabled = false;
+        loginBtn.innerText = "Hubungkan Akun Pi";
+        showStatus("Gagal menghubungkan akun Pi. Pastikan aplikasi dibuka lewat <strong>Pi Browser</strong>.", "error");
+      }
+    }
+
+    function onIncompletePaymentFound(payment) {
+      console.log("Pembayaran tertunda ditemukan:", payment);
+    }
+
+    // Fungsi Klaim Bonus 0.1 Test-Pi dari Backend Vercel
+    async function claimBonus() {
+      if (!currentUser || !currentUser.uid) {
+        showStatus("Silakan hubungkan akun Pi Anda terlebih dahulu.", "error");
+        return;
+      }
+
+      const claimBtn = document.getElementById("claimBtn");
+      claimBtn.disabled = true;
+      claimBtn.innerText = "Mengirim 0.1 Test-Pi...";
+      showStatus("Memproses pengiriman 0.1 Test-Pi dari server PiAutoCare...", "info");
+
+      try {
+        const response = await fetch(${BACKEND_URL}/api/claim, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ uid: currentUser.uid })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          claimBtn.innerText = "Bonus Berhasil Diklaim!";
+          showStatus("✅ <strong>Berhasil!</strong> 0.1 Test-Pi telah dikirim ke dompet Testnet Anda.", "success");
+        } else {
+          claimBtn.disabled = false;
+          claimBtn.innerText = "Klaim Bonus Tes (0.1 Test-Pi)";
+          showStatus("❌ Gagal: " + (data.error || "Terjadi kesalahan di server."), "error");
+        }
+      } catch (err) {
+        console.error(err);
+        claimBtn.disabled = false;
+        claimBtn.innerText = "Klaim Bonus Tes (0.1 Test-Pi)";
+        showStatus("❌ Gagal menghubungi server backend. Periksa koneksi internet Anda.", "error");
+      }
+    }
+  </script>
+</body>
+</html>
