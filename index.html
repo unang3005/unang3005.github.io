@@ -145,7 +145,7 @@
       showStatus("Memproses pengiriman 0.1 Test-Pi dari server PiAutoCare...", "info");
 
       try {
-        const response = await fetch(${BACKEND_URL}/api/claim, {
+        const response = await fetch(BACKEND_URL + "/api/claim", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ uid: currentUser.uid })
