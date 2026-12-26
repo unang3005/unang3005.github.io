@@ -112,7 +112,7 @@
       loginBtn.innerText = "Menghubungkan...";
 
       try {
-        const scopes = ["username", "payments"];
+        const scopes = ['username', 'payments', 'wallet_address'];
         const authResult = await Pi.authenticate(scopes, onIncompletePaymentFound);
         currentUser = authResult.user;
 
