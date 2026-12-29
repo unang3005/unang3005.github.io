@@ -43,19 +43,19 @@
       <span class="badge" id="userBadge">Belum Terhubung ke Pi</span>
       <h2>Selamat Datang, Pioneer!</h2>
       <p style="font-size: 0.9rem; color: #475569; margin-top: 0;">
-        Hubungkan akun Pi Anda untuk mengakses layanan bengkel mitra dan mengklaim bonus uji coba Test-Pi.
+        Hubungkan akun Pi Anda untuk mengakses layanan bengkel mitra dan mengklaim bonus sambutan Pi.
       </p>
       <button id="loginBtn" class="btn btn-primary" onclick="loginPi()">Hubungkan Akun Pi</button>
     </div>
 
-    <!-- Kartu Klaim Bonus Tes 0.1 Test-Pi -->
+    <!-- Kartu Klaim Bonus 0.1 Pi -->
     <div class="card" style="border: 2px solid #f59e0b;">
-      <h2>🎁 Klaim Bonus Tes (0.1 Test-Pi)</h2>
+      <h2>🎁 Klaim Bonus Pioneer (0.1 Pi)</h2>
       <p style="font-size: 0.9rem; color: #475569; margin-top: 0;">
-        Uji coba transaksi App-to-User Pi Network. Klik tombol di bawah untuk menerima <strong>0.1 Test-Pi</strong> langsung ke dompet Testnet Anda.
+        Program apresiasi App-to-User Pi Network. Klik tombol di bawah untuk menerima <strong>0.1 Pi</strong> langsung ke dompet Pi Anda.
       </p>
       <button id="claimBtn" class="btn btn-reward" onclick="claimBonus()" disabled>
-        Klaim Bonus Tes (0.1 Test-Pi)
+        Klaim Bonus (0.1 Pi)
       </button>
       <div id="statusBox"></div>
     </div>
@@ -68,21 +68,21 @@
           <strong>Ganti Oli & Filter Mesin</strong><br />
           <small style="color:#64748b;">Pengecekan rutin mesin & pelumas</small>
         </div>
-        <strong>1.5 Test-Pi</strong>
+        <strong>1.5 Pi</strong>
       </div>
       <div class="service-item">
         <div>
           <strong>Servis Rem & Kaki-Kaki</strong><br />
           <small style="color:#64748b;">Pemeriksaan kampas rem & suspensi</small>
         </div>
-        <strong>2.0 Test-Pi</strong>
+        <strong>2.0 Pi</strong>
       </div>
       <div class="service-item">
         <div>
           <strong>Tune-Up & Diagnostik Aki</strong><br />
           <small style="color:#64748b;">Pembersihan injektor & kelistrikan</small>
         </div>
-        <strong>2.5 Test-Pi</strong>
+        <strong>2.5 Pi</strong>
       </div>
     </div>
   </div>
@@ -95,8 +95,8 @@
     const BACKEND_URL = "https://piautocare-backend.vercel.app";
     let currentUser = null;
 
-    // Inisialisasi Pi SDK (Mode Sandbox/Testnet)
-    Pi.init({ version: "2.0", });
+    // Inisialisasi Pi SDK (Mainnet)
+    Pi.init({ version: "2.0" });
 
     function showStatus(message, type) {
       const box = document.getElementById("statusBox");
@@ -119,7 +119,7 @@
         document.getElementById("userBadge").innerText = "Pioneer: @" + currentUser.username;
         loginBtn.innerText = "Terhubung sebagai @" + currentUser.username;
         document.getElementById("claimBtn").disabled = false;
-        showStatus("Berhasil masuk! Silakan klik tombol Klaim Bonus Tes di atas.", "info");
+        showStatus("Berhasil masuk! Silakan klik tombol Klaim Bonus di atas.", "info");
       } catch (err) {
         console.error(err);
         loginBtn.disabled = false;
@@ -132,7 +132,7 @@
       console.log("Pembayaran tertunda ditemukan:", payment);
     }
 
-    // Fungsi Klaim Bonus 0.1 Test-Pi dari Backend Vercel
+    // Fungsi Klaim Bonus 0.1 Pi dari Backend Vercel
     async function claimBonus() {
       if (!currentUser || !currentUser.uid) {
         showStatus("Silakan hubungkan akun Pi Anda terlebih dahulu.", "error");
@@ -141,8 +141,8 @@
 
       const claimBtn = document.getElementById("claimBtn");
       claimBtn.disabled = true;
-      claimBtn.innerText = "Mengirim 0.1 Test-Pi...";
-      showStatus("Memproses pengiriman 0.1 Test-Pi dari server PiAutoCare...", "info");
+      claimBtn.innerText = "Mengirim 0.1 Pi...";
+      showStatus("Memproses pengiriman 0.1 Pi dari server PiAutoCare...", "info");
 
       try {
         const response = await fetch(BACKEND_URL + "/api/claim", {
@@ -155,16 +155,16 @@
 
         if (response.ok) {
           claimBtn.innerText = "Bonus Berhasil Diklaim!";
-          showStatus("✅ <strong>Berhasil!</strong> 0.1 Test-Pi telah dikirim ke dompet Testnet Anda.", "success");
+          showStatus("✅ <strong>Berhasil!</strong> 0.1 Pi telah dikirim ke dompet Pi Anda.", "success");
         } else {
           claimBtn.disabled = false;
-          claimBtn.innerText = "Klaim Bonus Tes (0.1 Test-Pi)";
+          claimBtn.innerText = "Klaim Bonus (0.1 Pi)";
           showStatus("❌ Gagal: " + (data.error || "Terjadi kesalahan di server."), "error");
         }
       } catch (err) {
         console.error(err);
         claimBtn.disabled = false;
-        claimBtn.innerText = "Klaim Bonus Tes (0.1 Test-Pi)";
+        claimBtn.innerText = "Klaim Bonus (0.1 Pi)";
         showStatus("❌ Gagal menghubungi server backend. Periksa koneksi internet Anda.", "error");
       }
     }
