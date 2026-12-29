@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PiAutoCare - Layanan Perawatan Kendaraan Berbasis Pi</title>
-  <script src="https://minepi.com"></script>
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { margin: 0; padding: 0; background: #f4f6f9; color: #1e293b; }
@@ -92,7 +92,7 @@
   </footer>
 
   <script>
-    const BACKEND_URL = "https://vercel.app";
+    const BACKEND_URL = "https://piautocare-backend.vercel.app";
     let currentUser = null;
 
     // Inisialisasi Pi SDK (Mainnet)
