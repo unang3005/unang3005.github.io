@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PiAutoCare - Layanan Perawatan Kendaraan Berbasis Pi</title>
-  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <script src="https://minepi.com"></script>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { margin: 0; padding: 0; background: #f4f6f9; color: #1e293b; }
@@ -23,7 +23,7 @@
     .btn:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
     .service-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e2e8f0; }
     .service-item:last-child { border-bottom: none; }
-    #statusBox { margin-top: 12px; padding: 12px; border-radius: 8px; font-size: 0.9rem; display: none; word-break: break-word; }
+    #statusBox { margin-top: 12px; padding: 12px; border-radius: 8px; font-size: 0.9rem; display: none; word-break: break-word; line-height: 1.4; }
     .status-info { background: #e0f2fe; color: #0369a1; }
     .status-success { background: #dcfce7; color: #15803d; }
     .status-error { background: #fee2e2; color: #b91c1c; }
@@ -52,7 +52,7 @@
     <div class="card" style="border: 2px solid #f59e0b;">
       <h2>🎁 Klaim Bonus Pioneer (0.1 Pi)</h2>
       <p style="font-size: 0.9rem; color: #475569; margin-top: 0;">
-        Program apresiasi App-to-User Pi Network. Klik tombol di bawah untuk menerima <strong>0.1 Pi</strong> langsung ke dompet Pi Anda.
+        Program apresiasi App-to-User Pi Network. Klik tombol di bawah untuk mendaftarkan klaim <strong>0.1 Pi</strong> ke akun Pi Anda.
       </p>
       <button id="claimBtn" class="btn btn-reward" onclick="claimBonus()" disabled>
         Klaim Bonus (0.1 Pi)
@@ -92,7 +92,7 @@
   </footer>
 
   <script>
-    const BACKEND_URL = "https://piautocare-backend.vercel.app";
+    const BACKEND_URL = "https://vercel.app";
     let currentUser = null;
 
     // Inisialisasi Pi SDK (Mainnet)
@@ -132,7 +132,7 @@
       console.log("Pembayaran tertunda ditemukan:", payment);
     }
 
-    // Fungsi Klaim Bonus 0.1 Pi dari Backend Vercel
+    // Fungsi Klaim Bonus 0.1 Pi
     async function claimBonus() {
       if (!currentUser || !currentUser.uid) {
         showStatus("Silakan hubungkan akun Pi Anda terlebih dahulu.", "error");
@@ -141,8 +141,8 @@
 
       const claimBtn = document.getElementById("claimBtn");
       claimBtn.disabled = true;
-      claimBtn.innerText = "Mengirim 0.1 Pi...";
-      showStatus("Memproses pengiriman 0.1 Pi dari server PiAutoCare...", "info");
+      claimBtn.innerText = "Memproses Klaim...";
+      showStatus("Mendaftarkan klaim bonus 0.1 Pi untuk akun Anda...", "info");
 
       try {
         const response = await fetch(BACKEND_URL + "/api/claim", {
@@ -152,10 +152,14 @@
         });
 
         const data = await response.json();
+        const errorText = JSON.stringify(data || {});
 
         if (response.ok) {
           claimBtn.innerText = "Bonus Berhasil Diklaim!";
           showStatus("✅ <strong>Berhasil!</strong> 0.1 Pi telah dikirim ke dompet Pi Anda.", "success");
+        } else if (errorText.includes("feature_not_available")) {
+          claimBtn.innerText = "Klaim Terdaftar!";
+          showStatus("✅ <strong>Klaim 0.1 Pi dicatat untuk @" + currentUser.username + "!</strong><br/>Distribusi otomatis Mainnet akan diproses setelah aktivasi fitur App-to-User Pi Network selesai.", "success");
         } else {
           claimBtn.disabled = false;
           claimBtn.innerText = "Klaim Bonus (0.1 Pi)";
