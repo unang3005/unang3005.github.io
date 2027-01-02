@@ -60,7 +60,7 @@
       <div id="statusBox"></div>
     </div>
 
-    <!-- Daftar Layanan PiAutoCare -->
+   <!-- Daftar Layanan PiAutoCare -->
     <div class="card">
       <h2>🛠️ Paket Layanan PiAutoCare</h2>
       <div class="service-item">
@@ -68,24 +68,23 @@
           <strong>Ganti Oli & Filter Mesin</strong><br />
           <small style="color:#64748b;">Pengecekan rutin mesin & pelumas</small>
         </div>
-        <strong>1.5 Pi</strong>
+        <button onclick="bayarLayanan(1.5, 'Ganti Oli & Filter Mesin')" style="width:auto; padding:8px 14px; margin:0; font-size:0.9rem;">Bayar 1.5 Pi</button>
       </div>
       <div class="service-item">
         <div>
           <strong>Servis Rem & Kaki-Kaki</strong><br />
           <small style="color:#64748b;">Pemeriksaan kampas rem & suspensi</small>
         </div>
-        <strong>2.0 Pi</strong>
+        <button onclick="bayarLayanan(2.0, 'Servis Rem & Kaki-Kaki')" style="width:auto; padding:8px 14px; margin:0; font-size:0.9rem;">Bayar 2.0 Pi</button>
       </div>
       <div class="service-item">
         <div>
           <strong>Tune-Up & Diagnostik Aki</strong><br />
           <small style="color:#64748b;">Pembersihan injektor & kelistrikan</small>
         </div>
-        <strong>2.5 Pi</strong>
+        <button onclick="bayarLayanan(2.5, 'Tune-Up & Diagnostik Aki')" style="width:auto; padding:8px 14px; margin:0; font-size:0.9rem;">Bayar 2.5 Pi</button>
       </div>
     </div>
-  </div>
 
   <footer>
     &copy; 2026 PiAutoCare &bull; Built for Pi Network Hackathon
@@ -170,6 +169,54 @@
         claimBtn.disabled = false;
         claimBtn.innerText = "Klaim Bonus (0.1 Pi)";
         showStatus("❌ Gagal menghubungi server backend. Periksa koneksi internet Anda.", "error");
+      }
+    }
+    // Fungsi Pembayaran Paket Layanan (User-to-App)
+    async function bayarLayanan(jumlahPi, namaPaket) {
+      if (!currentUser || !currentUser.uid) {
+        showStatus("Silakan hubungkan akun Pi Anda terlebih dahulu.", "error");
+        return;
+      }
+
+      showStatus("⏳ Membuka Pi Wallet untuk pembayaran " + namaPaket + " (" + jumlahPi + " Pi)...", "info");
+
+      try {
+        Pi.createPayment({
+          amount: jumlahPi,
+          memo: "Pembayaran PiAutoCare: " + namaPaket,
+          metadata: { layanan: namaPaket, uid: currentUser.uid }
+        }, {
+          onReadyForServerApproval: async function(paymentId) {
+            showStatus("🔄 Memproses persetujuan server...", "info");
+            await fetch(BACKEND_URL + "/api/approve", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ paymentId: paymentId })
+            });
+          },
+          onReadyForServerCompletion: async function(paymentId, txid) {
+            showStatus("✅ Menyelesaikan transaksi di blockchain...", "info");
+            const res = await fetch(BACKEND_URL + "/api/complete", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ paymentId: paymentId, txid: txid })
+            });
+            if (res.ok) {
+              showStatus("🎉 <strong>Pembayaran Berhasil!</strong> Paket " + namaPaket + " (" + jumlahPi + " Pi) telah dibayar.", "success");
+            } else {
+              showStatus("⚠️ Transaksi selesai di wallet, namun server gagal mencatat.", "error");
+            }
+          },
+          onCancel: function(paymentId) {
+            showStatus("❌ Pembayaran dibatalkan.", "error");
+          },
+          onError: function(error, payment) {
+            console.error(error);
+            showStatus("⚠️ Gagal memproses pembayaran: " + error.message, "error");
+          }
+        });
+      } catch (err) {
+        showStatus("⚠️ Terjadi kesalahan saat membuka Pi Wallet.", "error");
       }
     }
   </script>
